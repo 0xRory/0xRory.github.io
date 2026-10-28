@@ -72,6 +72,11 @@
   --ease-in-out-q: cubic-bezier(.76, 0, .24, 1);
   --ease-out-back: cubic-bezier(.34, 1.56, .64, 1);
   --ease-step:     steps(6, end);
+
+  /* ── hero ASCII cats (read by assets/js/hero-ascii.js) ─────────── */
+  --ascii-cell:      16px;
+  --ascii-cell-sm:   14px;
+  --ascii-alpha-max: .55;
 }
 
 /* ── dark: the same two tokens, inverted ────────────────────────── */

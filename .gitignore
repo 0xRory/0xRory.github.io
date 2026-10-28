@@ -3,7 +3,7 @@
 **/.DS_Store
 
 # Claude Code local overrides
-.claude/settings.local.json
+.claude/
 
 # large source media — transcoded .mp4 is what ships
 *.mov

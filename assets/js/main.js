@@ -12,6 +12,7 @@
 import { initScroll } from './scroll.js';
 import { initUI } from './ui.js';
 import { initHeroScanlines } from './hero-scanlines.js';
+import { initHeroAscii } from './hero-ascii.js';
 import { initI18n } from './i18n.js';
 
 const { gsap, ScrollTrigger, SplitText, Flip, ScrollToPlugin } = window;
@@ -33,6 +34,7 @@ if (!gsap) {
     initUI({ gsap, Flip });
     initScroll({ gsap, ScrollTrigger, SplitText });
     initHeroScanlines({ gsap, ScrollTrigger });
+    initHeroAscii({ gsap });
   };
 
   if (document.readyState === 'loading') {

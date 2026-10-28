@@ -20,9 +20,11 @@ export function initScroll({ gsap, ScrollTrigger, SplitText }) {
     const tl = heroIntro(gsap, SplitText);
     const reveals = sectionReveals(gsap, ScrollTrigger);
     const nav = autoHideNav(gsap, ScrollTrigger);
+    const ascii = asciiExit(gsap);
 
     return () => {
       tl?.revert?.();
+      ascii?.revert?.();
       reveals.forEach((r) => r.revert?.());
       nav?.kill?.();
     };
@@ -62,6 +64,18 @@ function heroIntro(gsap, SplitText) {
     .from('.nav > *', { y: -10, opacity: 0, duration: 0.4, stagger: 0.06 }, 0.2);
 
   return { revert: () => { split.revert(); tl.revert(); } };
+}
+
+// The ASCII field fades out as the hero scrolls away. Element opacity only —
+// the canvas's own globalAlpha belongs to hero-ascii.js, so the two never fight.
+function asciiExit(gsap) {
+  const field = document.querySelector('[data-hero-ascii]');
+  if (!field) return null;
+  return gsap.to(field, {
+    opacity: 0,
+    ease: 'none',
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true },
+  });
 }
 
 /* ── reveals ────────────────────────────────────────────────────── */

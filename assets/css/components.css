@@ -1,5 +1,5 @@
 /*-----------------------------------*\
-  #COMPONENTS — buttons, tags, cards, timeline, writing, dialog, cursor
+  #COMPONENTS — buttons, tags, cards, timeline, writing, dialog
 \*-----------------------------------*/
 
 /* ── buttons ────────────────────────────────────────────────────── */
@@ -30,13 +30,10 @@
 
 .stack { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-2) var(--sp-4); align-items: baseline; margin-bottom: var(--sp-4); }
 .stack-label { font-size: var(--fs-xs); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--ink-40); white-space: nowrap; }
-.stack-tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.stack-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
 
 .tag {
   display: inline-block;
-  padding: 2px var(--sp-2);
-  border: var(--hairline-soft);
-  border-radius: var(--r-sm);
   font-size: var(--fs-xs);
   letter-spacing: .02em;
   color: var(--ink-70);
@@ -53,13 +50,6 @@
   width: 100%;
   text-align: left;
   color: inherit;
-}
-
-.card__index {
-  font-size: var(--fs-xs);
-  letter-spacing: var(--tr-label);
-  color: var(--ink-40);
-  font-variant-numeric: tabular-nums;
 }
 
 .card__media {
@@ -272,27 +262,3 @@
 
 .case__time { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: var(--hairline-soft); text-align: center; font-size: var(--fs-sm); color: var(--ink-40); font-variant-numeric: tabular-nums; }
 .case__time em { font-style: normal; color: var(--ink-70); }
-
-/* ── custom cursor ──────────────────────────────────────────────── */
-
-.cursor {
-  position: fixed;
-  left: 0; top: 0;
-  z-index: var(--z-cursor);
-  width: 14px; height: 14px;
-  border: 1px solid var(--paper);
-  mix-blend-mode: difference;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
-}
-.cursor.is-live { opacity: 1; }
-.cursor.is-over { background: var(--paper); }
-
-@media (hover: none), (prefers-reduced-motion: reduce) { .cursor { display: none; } }
-
-/* ── scroll reveal initial state ────────────────────────────────── */
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal] { opacity: 0; }
-}

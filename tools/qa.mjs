@@ -38,34 +38,23 @@ const $ = async (expr) => cdp.eval(expr);
 
 // ── boot ──────────────────────────────────────────────────────────
 ok(await $('typeof window.gsap === "object" || typeof window.gsap === "function"'), 'GSAP loaded');
-ok(await $('!!window.ScrollTrigger && !!window.SplitText && !!window.Flip && !!window.ScrollToPlugin'), 'all four GSAP plugins on window');
+ok(await $('!!window.ScrollTrigger && !!window.Flip && !!window.ScrollToPlugin'), 'all three GSAP plugins on window');
 ok(await $('document.documentElement.classList.contains("js")'), 'boot ran');
 ok(await $('!!document.querySelector(".hero__title .line") || !!document.querySelector(".hero__title")'), 'hero title present');
 
-const cv = await $('(()=>{const c=document.querySelector("[data-hero-canvas]");return c?{w:c.width,h:c.height,live:c.classList.contains("is-live")}:null})()');
-ok(cv && cv.w > 0 && cv.live, `hero canvas painted ${cv ? cv.w + 'x' + cv.h : 'MISSING'}`);
+ok(await $('(()=>{const img=document.querySelector(".hero__fallback");return img.complete && img.naturalWidth > 0})()'), 'static portrait loaded');
+const cv = await $('(()=>{const c=document.querySelector("[data-hero-ascii]");return c?{w:c.width,h:c.height}:null})()');
+ok(cv && cv.w > 0 && cv.h > 0, 'cat canvas sized');
+ok(await $('!document.querySelector("[data-hero-canvas], [data-cursor], [data-count-to]")'), 'old decorative canvases, cursor and counters removed');
 
 ok(/^20\d\d$/.test(await $('document.querySelector("[data-year]")?.textContent || ""')), 'footer year rendered');
-
-// ── third-party requests ──────────────────────────────────────────
 const third = requests.filter((u) => !u.startsWith(URL_.replace(/\/$/, '')) && !u.startsWith('data:') && !u.startsWith('blob:'));
-ok(third.length === 0, `zero third-party requests (${third.length})` + (third.length ? ' -> ' + third.slice(0, 3).join(', ') : ''));
-
-// ── videos are not eagerly fetched ────────────────────────────────
+ok(third.length === 0, `zero third-party requests (${third.length})`);
 ok(!requests.some((u) => u.endsWith('.mp4')), 'no .mp4 fetched on load');
 ok(await $('[...document.querySelectorAll("video")].every(v=>!v.getAttribute("src"))'), 'no video has an eager src');
 
-// ── scroll + reveals ──────────────────────────────────────────────
-// reveals fire on entering the viewport, so walk the section past all of them
-const workBottom = await $('document.getElementById("work").offsetTop + document.getElementById("work").offsetHeight');
-for (let y = 0; y <= workBottom; y += 500) { await $(`window.scrollTo(0, ${y})`); await sleep(120); }
-await sleep(900);
-const revealed = await $(`(()=>{const a=[...document.querySelectorAll("#work [data-reveal]")];
-  return {n:a.length, shown:a.filter(e=>+getComputedStyle(e).opacity>0.9).length}})()`);
-ok(revealed.n > 0 && revealed.shown === revealed.n, `work reveals fired ${revealed.shown}/${revealed.n}`);
-
-const idx = await $('document.querySelector("[data-count-to]")?.textContent');
-ok(/^\[\d\d\]$/.test(idx || ''), `card index counted up: ${idx}`);
+// Content is readable without waiting for scrolling or a reveal animation.
+ok(await $('[...document.querySelectorAll(".section__head, .work__item, .about__bio, .timeline__item, .writing__item, .contact")].every(e=>+getComputedStyle(e).opacity === 1)'), 'all content visible before scrolling');
 
 // ── filter ────────────────────────────────────────────────────────
 await $(`document.querySelector('[data-filter-btn="Website"]').click()`);
@@ -79,14 +68,18 @@ await sleep(900);
 ok(await $('[...document.querySelectorAll(".work__item")].filter(li=>!li.hidden).length === 11'), 'filter all -> 11 items');
 
 // ── dialog + Flip ─────────────────────────────────────────────────
+await $(`document.querySelector('[data-case="csbs"]').focus()`);
 await $(`document.querySelector('[data-case="csbs"]').click()`);
 await sleep(1200);
 ok(await $('document.getElementById("case-csbs").open'), 'case dialog opened');
 ok(await $('!!document.querySelector("#case-csbs video")?.src'), 'dialog video src hydrated on open');
 ok(!requests.some((u) => u.endsWith('.mp4')), 'preload="none" holds: still no mp4 bytes even with src set');
-await $('document.getElementById("case-csbs").close()');
+ok(await $('document.getElementById("case-csbs").contains(document.activeElement)'), 'dialog receives keyboard focus');
+await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
 await sleep(600);
 ok(await $('!document.getElementById("case-csbs").open'), 'case dialog closed');
+ok(await $('document.activeElement === document.querySelector(\'[data-case="csbs"]\')'), 'Escape restores focus to the project');
 ok(await $('!document.querySelector("#case-csbs video").getAttribute("src")'), 'dialog video src released on close');
 
 // ── theme ─────────────────────────────────────────────────────────

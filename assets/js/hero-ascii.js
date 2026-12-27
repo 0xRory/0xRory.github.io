@@ -1,264 +1,325 @@
 /**
- * Hero ASCII cats.
- *
- * A few ASCII cats wander the hero on a monospace character grid, in --ink
- * only. Each walks its own row with a two-frame leg cycle, sits for a while
- * at the edges (and now and then mid-walk), blinks, and leaves '.' paw prints
- * that fade. A fine pointer nearby makes a cat stop and look at it (^.^);
- * a click/tap makes nearby cats hop and scurry away.
- * Grid-on-canvas idea borrowed from stackedlol/ascii-sharks (MIT); no code copied.
- *
- * The grid refreshes at 20 Hz, not 60: cheaper, and it reads as a terminal
- * redraw rather than video. Randomness only at seed time and at discrete
- * decisions (how long to sit) — never per frame.
- *
- * Per-frame work goes through gsap.ticker and is removed when the hero is
- * off-screen or the tab is hidden. Reduced motion / saveData: one static frame.
+ * ASCII cats arrive as pixels, then leave short-lived stardust as they walk.
+ * One 20 Hz callback on gsap.ticker; time advances only while visible.
+ * No external assets, independent animation loop, or per-frame randomness.
  */
+import { hasFinePointer } from './motion-prefs.js';
 
-import { reduced, onMotionPrefChange, hasFinePointer } from './motion-prefs.js';
-
-// Facing right. Rows are padded to W; legs is the 4th row, two walk frames.
-const BODY = [
-  '        /\\_/\\ ',
-  ' ~_____( o.o )',
-  '  (__________)',
-];
+const BODY = ['        /\\_/\\ ', ' ~_____( o.o )', '  (__________)'];
 const LEGS = ['   / \\    / \\', '    |      | '];
-const W = 15;
-const H = 4;
+const W = 15, H = 4;
 const MIRROR = { '(': ')', ')': '(', '/': '\\', '\\': '/' };
-const STEP = 1 / 20;           // grid refresh interval, s
-const PRINT_LIFE = 3;          // s
-const MAX_PRINTS = 80;
-
-const pad = (s) => s.padEnd(W);
-const mirror = (s) => [...pad(s)].reverse().map((c) => MIRROR[c] || c).join('');
+const STEP = 1 / 20;
+const INTRO_LIFE = 1.2;
+const DUST_LIFE = 1.5;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rand = (a, b) => a + Math.random() * (b - a);
+const pad = (s) => s.padEnd(W);
+const mirror = (s) => [...pad(s)].reverse().map((c) => MIRROR[c] || c).join('');
 
 export function initHeroAscii({ gsap }) {
   const hero = document.getElementById('hero');
   const canvas = document.querySelector('[data-hero-ascii]');
   if (!hero || !canvas) return;
-
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const saveData = navigator.connection?.saveData === true;
-  const state = { alpha: 0 };
-  const pointer = { col: -1e4, row: -1e4 };
-  let cats = [];
-  let prints = [];
-  let cols = 0;
-  let rows = 0;
-  let cw = 0;
-  let ch = 0;
-  let alphaMax = 0.45;
-  let ink = '#000';
-  let running = false;
-  let visible = true;
-  let lastDraw = 0;
+  const connection = navigator.connection;
+  const pointer = { x: -1e4, y: -1e4 };
+  let cats = [], dust = [], arrival = [];
+  let dustSlot = 0;
+  let width = 0, height = 0, cols = 0, rows = 0, cw = 0, ch = 0;
+  let mobile = false, ink = '', alphaMax = 0.55;
+  let ready = false, disposed = false, visible = false, running = false;
+  let motionAllowed = false, intro = true, introTime = 0, sceneTime = 0, lastDraw = 0;
 
-  const readInk = () => {
+  function readInk() {
     const css = getComputedStyle(document.documentElement);
-    ink = css.getPropertyValue('--ink').trim() || ink;
-    alphaMax = parseFloat(css.getPropertyValue('--ascii-alpha-max')) || alphaMax;
-  };
+    ink = css.getPropertyValue('--ink').trim();
+    alphaMax = parseFloat(css.getPropertyValue('--ascii-alpha-max')) || 0.55;
+  }
 
-  /* ── setup ────────────────────────────────────────────────────── */
+  function makeCat() {
+    return {
+      x: rand(0, Math.max(0, cols - W)), row: 0,
+      dir: Math.random() < 0.5 ? 1 : -1, speed: rand(3, 6),
+      phase: rand(0.25, 3.75), dist: 0, nextRest: rand(15, 40),
+      rest: 0, boost: 0, hop: 0, happy: false,
+    };
+  }
 
   function size() {
     const css = getComputedStyle(canvas);
-    const mobile = window.innerWidth < 768;
-    const cell = parseFloat(css.getPropertyValue(mobile ? '--ascii-cell-sm' : '--ascii-cell')) || 16;
+    const oldCols = cols;
+    mobile = window.innerWidth < 768;
+    ch = parseFloat(css.getPropertyValue(mobile ? '--ascii-cell-sm' : '--ascii-cell')) || 16;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = hero.clientWidth;
-    const h = hero.clientHeight;
-
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    ctx.font = `${Math.round(cell * 0.78)}px ${css.fontFamily}`;
+    ctx.font = `${Math.round(ch * 0.78)}px ${css.fontFamily}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    // Columns match the font's advance, so the art isn't letter-spaced apart.
     cw = Math.ceil(ctx.measureText('M').width);
-    ch = cell;
-    cols = Math.floor(w / cw);
-    rows = Math.floor(h / ch);
-    seed(mobile ? 3 : 5);
+    cols = Math.floor(width / cw);
+    rows = Math.floor(height / ch);
+    const count = mobile ? 3 : 5;
+    cats = Array.from({ length: count }, (_, i) => {
+      const c = cats[i] || makeCat();
+      if (cats[i] && oldCols > W) c.x = c.x / (oldCols - W) * Math.max(0, cols - W);
+      c.x = clamp(c.x, 0, Math.max(0, cols - W));
+      c.row = clamp(Math.round((i + 0.5) * rows / count) - 2, 0, Math.max(0, rows - H));
+      return c;
+    });
+    // A bounded, reusable pool: clicks cannot grow memory or draw cost.
+    dust = Array.from({ length: mobile ? 90 : 180 }, () => ({ life: 0 }));
+    dustSlot = 0;
+    pointer.x = pointer.y = -1e4;
   }
 
-  // One cat per lane, lanes spread evenly down the hero.
-  function seed(n) {
-    prints = [];
-    cats = Array.from({ length: n }, (_, i) => ({
-      x: rand(0, Math.max(1, cols - W)),
-      row: clamp(Math.round(((i + 0.5) * rows) / n) - 2, 0, Math.max(0, rows - H)),
-      dir: Math.random() < 0.5 ? 1 : -1,
-      speed: rand(3, 6),                 // cells/s
-      phase: rand(0, 4),
-      dist: 0,
-      nextRest: rand(15, 40),
-      rest: 0,
-      boost: 0,
-      hop: 0,
-      happy: false,
-    }));
+  function sprite(c, still = false) {
+    const eyes = still ? 'o.o' : c.happy ? '^.^' : (sceneTime + c.phase) % 4 < 0.2 ? '-.-' : 'o.o';
+    const walking = !still && !c.happy && c.rest <= 0;
+    const lines = [BODY[0], BODY[1].replace('o.o', eyes), BODY[2], LEGS[walking ? Math.floor(c.dist) & 1 : 1]];
+    return c.dir > 0 ? lines.map(pad) : lines.map(mirror);
   }
 
-  /* ── behaviour ────────────────────────────────────────────────── */
+  function drawCat(target, c, x, y, still) {
+    sprite(c, still).forEach((line, row) => {
+      for (let col = 0; col < W; col++) {
+        if (line[col] !== ' ') target.fillText(line[col], x + (col + 0.5) * cw, y + (row + 0.5) * ch);
+      }
+    });
+  }
 
-  function update(dt, t) {
+  function prepareArrival() {
+    const stamp = document.createElement('canvas');
+    stamp.width = W * cw;
+    stamp.height = H * ch;
+    const mask = stamp.getContext('2d', { willReadFrequently: true });
+    if (!mask) { finishArrival(); return; }
+    mask.font = ctx.font;
+    mask.textBaseline = 'middle';
+    mask.textAlign = 'center';
+    for (const c of cats) {
+      mask.clearRect(0, 0, stamp.width, stamp.height);
+      drawCat(mask, c, 0, 0, true);
+      const pixels = mask.getImageData(0, 0, stamp.width, stamp.height).data;
+      const targets = [];
+      for (let y = 0; y < stamp.height; y += 2) {
+        for (let x = 0; x < stamp.width; x += 2) {
+          if (pixels[(y * stamp.width + x) * 4 + 3] > 64) targets.push({ x, y });
+        }
+      }
+      const stride = Math.max(1, Math.ceil(targets.length / (mobile ? 90 : 140)));
+      for (let i = 0; i < targets.length; i += stride) {
+        const p = targets[i];
+        arrival.push({
+          x: Math.round(c.x) * cw + p.x, y: c.row * ch + p.y,
+          dx: rand(-80, 80), dy: rand(-40, 40), size: rand(1, 2.5),
+        });
+      }
+    }
+  }
+
+  function finishArrival() { intro = false; arrival = []; }
+
+  function emit(c, burst = false) {
+    const x = (Math.round(c.x) + (c.dir > 0 ? 4 : W - 5)) * cw;
+    const y = (c.row + H - 0.5) * ch;
+    const count = burst ? (mobile ? 8 : 12) : 3;
+    for (let i = 0; i < count; i++) {
+      const p = dust[dustSlot];
+      dustSlot = (dustSlot + 1) % dust.length;
+      Object.assign(p, {
+        x: x + rand(-cw, cw), y: y + rand(-2, 2),
+        vx: burst ? rand(-30, 30) : -c.dir * rand(3, 12),
+        vy: burst ? rand(-32, -10) : rand(-10, -3),
+        size: rand(1, 3), life: DUST_LIFE,
+      });
+    }
+  }
+
+  function update(dt) {
     for (const c of cats) {
       const cx = c.x + W / 2;
       c.hop = Math.max(0, c.hop - dt);
       c.boost = Math.max(0, c.boost - dt);
-      c.happy = !c.boost && Math.abs(pointer.col - cx) < 10 && Math.abs(pointer.row - c.row - 1) < 4;
-
-      if (c.happy) { c.dir = pointer.col < cx ? -1 : 1; continue; }
+      c.happy = !c.boost && Math.abs(pointer.x / cw - cx) < 10 && Math.abs(pointer.y / ch - c.row - 1) < 4;
+      if (c.happy) { c.dir = pointer.x / cw < cx ? -1 : 1; continue; }
       if (c.rest > 0) { c.rest -= dt; continue; }
-
       const v = c.speed * (c.boost ? 3 : 1) * dt;
       const before = Math.floor(c.dist / 2);
       c.x += c.dir * v;
       c.dist += v;
-
       if (c.x < 0 || c.x > cols - W) {
-        c.x = clamp(c.x, 0, cols - W);
+        c.x = clamp(c.x, 0, Math.max(0, cols - W));
         c.dir = -c.dir;
         c.rest = rand(1, 3);
       } else if (c.dist > c.nextRest) {
         c.rest = rand(1.5, 3.5);
         c.nextRest = c.dist + rand(15, 40);
       }
+      if (Math.floor(c.dist / 2) !== before && !c.hop && c.rest <= 0) emit(c);
+    }
+    for (const p of dust) {
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      const dx = p.x - pointer.x, dy = p.y - pointer.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance > 0 && distance < 65) {
+        const force = (1 - distance / 65) * 90 * dt;
+        p.vx += dx / distance * force;
+        p.vy += dy / distance * force;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.exp(-dt * 1.5);
+      p.vy *= Math.exp(-dt * 0.5);
+    }
+  }
 
-      // a paw print under the back leg every two cells
-      if (Math.floor(c.dist / 2) !== before && !c.hop) {
-        prints.push({ col: Math.round(c.x) + (c.dir > 0 ? 4 : W - 5), row: c.row + H - 1, t });
-        if (prints.length > MAX_PRINTS) prints.shift();
+  function draw(still = false) {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = ink;
+    const progress = intro ? clamp(introTime / INTRO_LIFE, 0, 1) : 1;
+    const blend = clamp((progress - 0.78) / 0.22, 0, 1);
+    if (intro) {
+      const remaining = (1 - progress) ** 3;
+      ctx.globalAlpha = alphaMax * Math.min(1, progress / 0.15) * (1 - blend);
+      for (const p of arrival) {
+        ctx.fillRect(p.x + p.dx * remaining, p.y + p.dy * remaining, p.size, p.size);
       }
     }
-    while (prints.length && t - prints[0].t > PRINT_LIFE) prints.shift();
-  }
-
-  function sprite(c, t, still) {
-    const eyes = c.happy ? '^.^' : (t + c.phase) % 4 < 0.2 ? '-.-' : 'o.o';
-    const walking = !still && !c.happy && c.rest <= 0;
-    const lines = [BODY[0], BODY[1].replace('o.o', eyes), BODY[2], LEGS[walking ? Math.floor(c.dist) & 1 : 1]];
-    return c.dir > 0 ? lines.map(pad) : lines.map(mirror);
-  }
-
-  /* ── the frame ────────────────────────────────────────────────── */
-
-  function draw(t, still = false) {
-    ctx.clearRect(0, 0, cols * cw + cw, rows * ch + ch);
-    ctx.fillStyle = ink;
-
-    for (const p of prints) {
-      ctx.globalAlpha = (1 - (t - p.t) / PRINT_LIFE) * 0.5 * alphaMax * state.alpha;
-      ctx.fillText('.', p.col * cw + cw / 2, p.row * ch + ch / 2);
+    for (const p of dust) {
+      if (p.life <= 0) continue;
+      ctx.globalAlpha = alphaMax * 0.8 * (p.life / DUST_LIFE);
+      ctx.fillRect(p.x, p.y, p.size, p.size);
     }
-
-    ctx.globalAlpha = alphaMax * state.alpha;
+    ctx.globalAlpha = alphaMax * blend;
     for (const c of cats) {
-      const x0 = Math.round(c.x);
-      const y0 = c.row - (c.hop > 0 ? 1 : 0);
-      sprite(c, t, still).forEach((line, r) => {
-        for (let i = 0; i < W; i++) {
-          if (line[i] !== ' ') ctx.fillText(line[i], (x0 + i) * cw + cw / 2, (y0 + r) * ch + ch / 2);
-        }
-      });
+      drawCat(ctx, c, Math.round(c.x) * cw, (c.row - (!still && c.hop > 0 ? 1 : 0)) * ch, still || intro);
     }
     ctx.globalAlpha = 1;
   }
 
-  const tick = () => {
-    const t = gsap.ticker.time;
-    if (t - lastDraw < STEP) return;
-    const dt = Math.min(t - lastDraw, 0.25);   // a stalled tab doesn't teleport the cats
-    lastDraw = t;
-    update(dt, t);
-    draw(t);
-  };
-
-  const drawStatic = () => { state.alpha = 1; prints = []; draw(1, true); };
-
-  /* ── lifecycle ────────────────────────────────────────────────── */
-
-  function start() {
-    if (running || !visible || document.hidden || reduced() || saveData) return;
-    running = true;
-    lastDraw = gsap.ticker.time;
-    gsap.ticker.add(tick);
+  function tick() {
+    const now = gsap.ticker.time;
+    if (now - lastDraw < STEP) return;
+    const dt = Math.min(now - lastDraw, 0.1);
+    lastDraw = now;
+    sceneTime += dt;
+    if (intro) {
+      introTime += dt;
+      if (introTime >= INTRO_LIFE) finishArrival();
+    } else update(dt);
+    draw();
   }
 
   function stop() {
     if (!running) return;
     running = false;
     gsap.ticker.remove(tick);
+    pointer.x = pointer.y = -1e4;
   }
 
-  readInk();
-  size();
-
-  if (reduced() || saveData) {
-    drawStatic();
-  } else {
-    // steps() is the on-brand ease: the cats "boot" in quantised frames.
-    gsap.to(state, { alpha: 1, duration: 1.2, ease: 'steps(8)', delay: 0.3 });
-    start();
+  function sync() {
+    if (!ready || disposed) return;
+    if (!motionAllowed || connection?.saveData) {
+      stop();
+      finishArrival();
+      dust.forEach((p) => { p.life = 0; });
+      draw(true);
+    } else if (!visible || document.hidden) stop();
+    else if (!running) {
+      lastDraw = gsap.ticker.time;
+      running = true;
+      gsap.ticker.add(tick);
+    }
   }
 
-  // Canvas text can't trigger a webfont load; re-measure once the mono face is in.
-  document.fonts?.ready.then(() => { size(); if (!running) drawStatic(); });
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    motionAllowed = true;
+    sync();
+    return () => { motionAllowed = false; sync(); };
+  });
+  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+  observer.observe(hero);
+  document.addEventListener('visibilitychange', sync);
+  connection?.addEventListener('change', sync);
 
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    visible ? start() : stop();
-  }).observe(hero);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  const recolor = () => { readInk(); if (ready) draw(!motionAllowed || connection?.saveData); };
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  window.addEventListener('themechange', recolor);
+  darkQuery.addEventListener('change', recolor);
 
-  /* ── reactions ────────────────────────────────────────────────── */
-
-  const toCell = (e) => {
-    const rect = hero.getBoundingClientRect();
-    return { col: (e.clientX - rect.left) / cw, row: (e.clientY - rect.top) / ch };
+  const resize = () => {
+    if (!ready) return;
+    // A resized layout is immediately complete; the arrival never replays.
+    finishArrival();
+    size();
+    draw(!motionAllowed || connection?.saveData);
   };
+  const resizeObserver = new ResizeObserver(() => {
+    if (hero.clientWidth !== width || hero.clientHeight !== height) resize();
+  });
+  resizeObserver.observe(hero);
+  window.addEventListener('resize', resize, { passive: true });
 
-  if (hasFinePointer()) {
-    hero.addEventListener('pointermove', (e) => Object.assign(pointer, toCell(e)), { passive: true });
-    hero.addEventListener('pointerleave', () => { pointer.col = pointer.row = -1e4; }, { passive: true });
-  }
-
-  hero.addEventListener('pointerdown', (e) => {
-    if (!running) return;
-    const p = toCell(e);
+  const toPoint = (e) => {
+    const rect = hero.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  const leave = () => { pointer.x = pointer.y = -1e4; };
+  const move = (e) => {
+    if (running && !intro && hasFinePointer() && e.pointerType !== 'touch') Object.assign(pointer, toPoint(e));
+  };
+  const click = (e) => {
+    if (!running || intro || e.button !== 0 || window.getSelection()?.toString()) return;
+    if (e.target.closest('a, button, input, select, textarea, [role="button"], [contenteditable], .hero__text')) return;
+    const p = toPoint(e);
     for (const c of cats) {
       const cx = c.x + W / 2;
-      if (Math.abs(p.col - cx) < 12 && Math.abs(p.row - c.row - 1) < 5) {
-        c.dir = p.col < cx ? 1 : -1;
+      if (Math.abs(p.x / cw - cx) < 12 && Math.abs(p.y / ch - c.row - 1) < 5) {
+        c.dir = p.x / cw < cx ? 1 : -1;
         c.hop = 0.3;
         c.boost = 1.2;
         c.rest = 0;
+        c.happy = false;
+        emit(c, true);
       }
     }
-  }, { passive: true });
+  };
+  hero.addEventListener('pointermove', move, { passive: true });
+  hero.addEventListener('pointerleave', leave, { passive: true });
+  hero.addEventListener('click', click);
 
-  const recolor = () => { readInk(); if (!running) drawStatic(); };
-  window.addEventListener('themechange', recolor);
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { size(); if (!running) drawStatic(); }, 180);
-  }, { passive: true });
-
-  onMotionPrefChange((isReduced) => {
-    if (isReduced) { stop(); drawStatic(); }
-    else start();
+  // Wait for actual glyph metrics before sampling. Resizing never restarts this.
+  Promise.resolve(document.fonts?.ready).then(() => {
+    if (disposed) return;
+    readInk();
+    size();
+    ready = true;
+    if (motionAllowed && !connection?.saveData) prepareArrival();
+    sync();
   });
+
+  return () => {
+    disposed = true;
+    stop();
+    mm.revert();
+    observer.disconnect();
+    resizeObserver.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    connection?.removeEventListener('change', sync);
+    window.removeEventListener('themechange', recolor);
+    darkQuery.removeEventListener('change', recolor);
+    window.removeEventListener('resize', resize);
+    hero.removeEventListener('pointermove', move);
+    hero.removeEventListener('pointerleave', leave);
+    hero.removeEventListener('click', click);
+  };
 }

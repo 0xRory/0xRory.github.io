@@ -33,29 +33,19 @@ ok(await q('document.documentElement.dataset.lang === "zh"'), 'stored zh languag
 ok(await q(`document.querySelector('[data-nav-link]').textContent`) === '作品', 'nav renders in zh immediately after reload');
 await q(`localStorage.removeItem('lang')`);
 
-// walk the whole page so every reveal has a chance
-const hgt = await q('document.documentElement.scrollHeight');
-for (let y = 0; y <= hgt; y += 400) { await q(`window.scrollTo(0,${y})`); await sleep(70); }
-await sleep(900);
-const hidden = await q('[...document.querySelectorAll("[data-reveal]")].filter(e=>+getComputedStyle(e).opacity<0.9).length');
-ok(hidden === 0, `every reveal resolved after a full scroll (${hidden} stuck)`);
+const hidden = await q('[...document.querySelectorAll(".section__head, .work__item, .timeline__item, .writing__item")].filter(e=>+getComputedStyle(e).opacity<0.9).length');
+ok(hidden === 0, `content immediately visible (${hidden} hidden)`);
+ok(await q('!document.querySelector("[data-cursor], [data-hero-canvas]")'), 'no custom cursor or portrait animation');
+ok(await q('document.querySelector(".hero__fallback").naturalWidth > 0'), 'static portrait loaded');
 
 if (RM) {
-  ok(await q('!document.querySelector("[data-cursor]").classList.contains("is-live")'), 'custom cursor not mounted');
-  ok(await q('getComputedStyle(document.querySelector("[data-cursor]")).display === "none"'), 'cursor display:none');
-  const cv = await q('(()=>{const c=document.querySelector("[data-hero-canvas]");return {live:c.classList.contains("is-live"),w:c.width}})()');
-  ok(cv.live && cv.w > 0, 'hero canvas still renders one static frame');
+  const cv = await q('(()=>{const c=document.querySelector("[data-hero-ascii]");return {w:c.width,h:c.height}})()');
+  ok(cv.w > 0 && cv.h > 0, 'cat canvas sized for a static frame');
   await q('window.scrollTo(0,0)'); await sleep(300);
   await q(`document.querySelector('a[href="#contact"]').click()`); await sleep(800);
   ok(await q('window.scrollY') > 100, 'anchor still navigates without motion');
 }
 if (W < 700) {
-  // CDP cannot emulate the hover/pointer media features in this Chrome, so
-  // assert the rule exists rather than its computed effect.
-  const rule = await q(`[...document.styleSheets].flatMap(ss=>{try{return [...ss.cssRules]}catch{return []}})
-    .some(r => r.conditionText && r.conditionText.includes('hover: none') && r.cssText.includes('.cursor'))`);
-  ok(rule === true, 'a (hover: none) rule hides the custom cursor');
-  ok(await q('!document.querySelector("[data-cursor]").classList.contains("is-live")'), 'cursor not activated without pointermove');
   const hw = await q('Math.round(document.querySelector(".hero__canvas-wrap").getBoundingClientRect().width)');
   ok(hw <= 288 + 1, `hero canvas capped at 18rem (${hw}px)`);
 }

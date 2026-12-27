@@ -5,101 +5,17 @@
 
 const SECTIONS = ['work', 'about', 'resume', 'writing', 'contact'];
 
-export function initScroll({ gsap, ScrollTrigger, SplitText }) {
+export function initScroll({ gsap, ScrollTrigger }) {
   const navLinks = gsap.utils.toArray('[data-nav-link]');
-
   markCurrentSection(gsap, ScrollTrigger, navLinks);
   smoothAnchors(gsap);
-
-  // Everything below is decoration. Under `reduce` the matchMedia block never
-  // runs, so [data-reveal] must not be left at opacity 0 — components.css only
-  // hides it inside a (prefers-reduced-motion: no-preference) query.
+  // Content stays visible from the first paint. Only navigation responds to scroll.
   const mm = gsap.matchMedia();
-
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const tl = heroIntro(gsap, SplitText);
-    const reveals = sectionReveals(gsap, ScrollTrigger);
     const nav = autoHideNav(gsap, ScrollTrigger);
-    const ascii = asciiExit(gsap);
-
-    return () => {
-      tl?.revert?.();
-      ascii?.revert?.();
-      reveals.forEach((r) => r.revert?.());
-      nav?.kill?.();
-    };
+    return () => { nav?.kill(); gsap.set('[data-nav]', { clearProps: 'transform' }); };
   });
-
   return mm;
-}
-
-/* ── hero intro ─────────────────────────────────────────────────── */
-
-function heroIntro(gsap, SplitText) {
-  const title = document.querySelector('[data-hero-title]');
-  if (!title || !SplitText) return null;
-
-  // autoSplit re-splits on resize and on font load, which is exactly what a
-  // clamp()-sized headline needs. The returned instance must be reverted by
-  // the matchMedia cleanup.
-  const split = SplitText.create(title, {
-    type: 'lines,chars',
-    linesClass: 'line',
-    autoSplit: true,
-    mask: 'lines',
-    onSplit(self) {
-      return gsap.from(self.chars, {
-        yPercent: 110,
-        duration: 0.9,
-        ease: 'expo.out',
-        stagger: 0.02,
-      });
-    },
-  });
-
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.from('[data-frame]', { clipPath: 'inset(4% round 20px)', duration: 0.5 }, 0)
-    .from('.hero__lede', { y: 16, opacity: 0, duration: 0.6 }, 0.35)
-    .from('.hero__actions > *', { y: 12, opacity: 0, duration: 0.4, stagger: 0.08 }, 0.45)
-    .from('.nav > *', { y: -10, opacity: 0, duration: 0.4, stagger: 0.06 }, 0.2);
-
-  return { revert: () => { split.revert(); tl.revert(); } };
-}
-
-// The ASCII field fades out as the hero scrolls away. Element opacity only —
-// the canvas's own globalAlpha belongs to hero-ascii.js, so the two never fight.
-function asciiExit(gsap) {
-  const field = document.querySelector('[data-hero-ascii]');
-  if (!field) return null;
-  return gsap.to(field, {
-    opacity: 0,
-    ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true },
-  });
-}
-
-/* ── reveals ────────────────────────────────────────────────────── */
-
-function sectionReveals(gsap, ScrollTrigger) {
-  const items = gsap.utils.toArray('[data-reveal]');
-  if (!items.length) return [];
-
-  const triggers = ScrollTrigger.batch(items, {
-    start: 'top 85%',
-    once: true,
-    onEnter: (batch) =>
-      gsap.to(batch, {
-        opacity: 1,
-        y: 0,
-        duration: 0.6,
-        ease: 'expo.out',
-        stagger: 0.06,
-        overwrite: true,
-      }),
-  });
-
-  gsap.set(items, { y: 24 });
-  return triggers;
 }
 
 /* ── nav ────────────────────────────────────────────────────────── */

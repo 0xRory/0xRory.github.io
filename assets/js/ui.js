@@ -7,69 +7,14 @@
  * is guarded by reduced() at call time.
  */
 
-import { animate, stagger, utils, text, createAnimatable, spring, steps } from 'animejs';
-import { reduced, hasFinePointer, onMotionPrefChange } from './motion-prefs.js';
+import { animate, stagger, utils } from 'animejs';
+import { reduced } from './motion-prefs.js';
 
 export function initUI({ gsap, Flip }) {
-  navScramble();
-  cardCounters();
   workFilter();
   caseDialogs(gsap, Flip);
   videoPlayButtons();
   themeToggle();
-  customCursor();
-}
-
-/* ── nav hover scramble ─────────────────────────────────────────── */
-
-function navScramble() {
-  document.querySelectorAll('[data-nav-link]').forEach((link) => {
-    const original = link.textContent;
-    link.addEventListener('pointerenter', () => {
-      if (reduced()) return;
-      animate(link, {
-        text: text.scrambleText({
-          text: original,
-          chars: 'uppercase',
-          from: 'left',
-          revealRate: 90,
-          settleDuration: 160,
-        }),
-        duration: 240,
-      });
-    });
-  });
-}
-
-/* ── project index count-up ─────────────────────────────────────── */
-
-function cardCounters() {
-  const els = utils.$('[data-count-to]');
-  if (!els.length) return;
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      io.unobserve(entry.target);
-
-      const el = entry.target;
-      const to = Number(el.dataset.countTo);
-      if (reduced()) { el.textContent = `[${String(to).padStart(2, '0')}]`; return; }
-
-      const state = { v: 0 };
-      animate(state, {
-        v: to,
-        duration: 600,
-        ease: steps(12),
-        modifier: utils.round(0),
-        onUpdate: () => {
-          el.textContent = `[${String(state.v).padStart(2, '0')}]`;
-        },
-      });
-    });
-  }, { threshold: 0.4 });
-
-  els.forEach((el) => io.observe(el));
 }
 
 /* ── work filter ────────────────────────────────────────────────── */
@@ -233,48 +178,4 @@ function themeToggle() {
       },
     });
   });
-}
-
-/* ── custom cursor ──────────────────────────────────────────────── */
-
-function customCursor() {
-  const el = document.querySelector('[data-cursor]');
-  if (!el) return;
-
-  let mounted = false;
-  let cursor = null;
-  let move = null;
-
-  const mount = () => {
-    if (mounted || reduced() || !hasFinePointer()) return;
-    mounted = true;
-
-    cursor = createAnimatable(el, {
-      x: spring({ stiffness: 120, damping: 14 }),
-      y: spring({ stiffness: 120, damping: 14 }),
-    });
-
-    move = (e) => {
-      cursor.x(e.clientX - 7);
-      cursor.y(e.clientY - 7);
-      el.classList.add('is-live');
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-
-    document.querySelectorAll('a, button, [role="button"]').forEach((t) => {
-      t.addEventListener('pointerenter', () => el.classList.add('is-over'));
-      t.addEventListener('pointerleave', () => el.classList.remove('is-over'));
-    });
-  };
-
-  const unmount = () => {
-    if (!mounted) return;
-    mounted = false;
-    window.removeEventListener('pointermove', move);
-    cursor?.revert?.();
-    el.classList.remove('is-live', 'is-over');
-  };
-
-  mount();
-  onMotionPrefChange((isReduced) => (isReduced ? unmount() : mount()));
 }

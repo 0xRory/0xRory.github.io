@@ -1,12 +1,44 @@
-# macOS
+# OS metadata
 .DS_Store
-**/.DS_Store
+Thumbs.db
 
-# Claude Code local overrides
-.claude/
+# Local AI assistant settings and instructions
+/.claude/
+/.codex/
+/.agents/
+/CLAUDE.md
+/AGENTS.md
 
-# large source media — transcoded .mp4 is what ships
+# Editor settings and temporary files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
+
+# Local environment and credentials (keep shareable examples)
+.env
+.env.*
+!.env.example
+!.env.sample
+/.aws/
+
+# Logs, caches and local preview artifacts
+*.log
+.cache/
+__pycache__/
+*.py[cod]
+/tmp/
+/temp/
+/screenshots/
+
+# Generated test output; keep tools/ test source in version control
+/coverage/
+/test-results/
+/playwright-report/
+
+# Large source media — transcoded .mp4 is what ships
 *.mov
 
-# never used here; this site has no build step
+# This site has no build step; dependencies are not deployed
 node_modules/

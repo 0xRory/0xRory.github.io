@@ -177,10 +177,7 @@
 .hero__text { position: relative; }
 
 .hero__title {
-  /* The display face is very wide: the longest rendered line is ENGINEER (8
-     chars) and at 13vw it overflows the text column at desktop widths. Sized
-     so it fits the column rather than clipping. */
-  font-size: clamp(2.75rem, 9vw, 8.5rem);
+  font-size: var(--fs-display);
   margin-bottom: var(--sp-8);
 }
 
@@ -195,24 +192,18 @@
 
 .hero__canvas-wrap {
   position: relative;
+  z-index: var(--z-hero-canvas);
   aspect-ratio: 1;
   width: 100%;
 }
-.hero__fallback,
-.hero__canvas {
+.hero__fallback {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  z-index: var(--z-base);
 }
-.hero__fallback { z-index: var(--z-base); }
-.hero__canvas {
-  z-index: var(--z-hero-canvas);
-  opacity: 0;                 /* raised by JS only after a successful first paint */
-  transition: opacity var(--dur-base) linear;
-}
-.hero__canvas.is-live { opacity: 1; }
 
 @media (max-width: 767px) {
   .hero {

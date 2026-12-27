@@ -28,8 +28,8 @@
   --ff-mono:    'JetBrains Mono', 'Noto Sans TC', ui-monospace, SFMono-Regular,
                 Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --fs-display: clamp(3.25rem, 13vw, 11rem);
-  --fs-h1:      clamp(2rem, 6.5vw, 4.5rem);
+  --fs-display: clamp(2.75rem, 7vw, 6.5rem);
+  --fs-h1:      clamp(2rem, 4vw, 3rem);
   --fs-h2:      clamp(1.5rem, 3.5vw, 2.5rem);
   --fs-h3:      clamp(1.125rem, 1.6vw, 1.5rem);
   --fs-h4:      clamp(1rem, 1.2vw, 1.125rem);

@@ -34,6 +34,9 @@ CDP_PORT=$CDP_PORT PAGE="http://localhost:$PORT/" W=390 H=844 node tools/qa-rm.m
 echo "── prefers-reduced-motion: reduce ───────────────"
 CDP_PORT=$CDP_PORT PAGE="http://localhost:$PORT/" W=1280 H=900 RM=1 node tools/qa-rm.mjs || FAILED=1
 
+echo "── cats, particles and responsive layouts ───────"
+CDP_PORT=$CDP_PORT PAGE="http://localhost:$PORT/" node tools/qa-particles.mjs || FAILED=1
+
 if [ -z "${FAILED:-}" ]; then
   echo "all suites passed"
   exit 0

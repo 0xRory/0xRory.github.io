@@ -43,11 +43,11 @@ const DICT = {
   'cat.backend': { en: 'Backend', zh: '後端' },
   'cat.enterprise': { en: 'Enterprise', zh: '企業系統' },
 
-  'work.label': { en: '[01] Selected work', zh: '[01] 精選作品' },
+  'work.label': { en: 'Selected work', zh: '精選作品' },
   'work.cta.viewCase': { en: 'view case &rarr;', zh: '查看案例 &rarr;' },
   'work.cta.visitSite': { en: 'visit site &nearr;', zh: '造訪網站 &nearr;' },
 
-  'about.label': { en: '[02] Background', zh: '[02] 背景' },
+  'about.label': { en: 'Background', zh: '背景' },
   'about.lede': {
     en: 'Jack of all trades, a versatile engineer. Besides day-to-day front-end and back-end work, mobile and desktop development, I am deeply interested in Web3, blockchain and AI.',
     zh: '樣樣通的多面向工程師。除了日常的前後端開發、行動裝置與桌面應用開發之外，我對 Web3、區塊鏈與 AI 有著濃厚興趣。',
@@ -61,7 +61,7 @@ const DICT = {
   'about.aiToolsHeading': { en: 'AI Tools', zh: 'AI 工具' },
   'about.agentsLabel': { en: 'Agents', zh: '代理工具' },
 
-  'resume.label': { en: '[03] History', zh: '[03] 經歷' },
+  'resume.label': { en: 'History', zh: '經歷' },
   'resume.experienceHeading': { en: 'Experience', zh: '工作經驗' },
   'resume.educationHeading': { en: 'Education', zh: '學歷' },
   'resume.present': { en: 'Present', zh: '至今' },
@@ -92,7 +92,7 @@ const DICT = {
   'resume.tunghai.text': { en: 'Institute of Information Engineering', zh: '資訊工程研究所' },
   'resume.lingtung.text': { en: 'Department of Information Management', zh: '資訊管理學系' },
 
-  'writing.label': { en: '[04] Notes &amp; talks', zh: '[04] 筆記與分享' },
+  'writing.label': { en: 'Notes &amp; talks', zh: '筆記與分享' },
   'writing.unphishable.title': {
     en: 'Unphishable, the Phishing Experience Platform: Seeing Through Web3 Scams!',
     zh: '釣魚體驗平台 Unphishable：識破 Web3 詐騙陷阱！',
@@ -113,7 +113,7 @@ const DICT = {
   },
   'writing.solidityPlan.title': { en: 'Solidity Learning Plan', zh: 'Solidity 學習計畫' },
 
-  'contact.label': { en: '[05] Get in touch', zh: '[05] 聯絡方式' },
+  'contact.label': { en: 'Get in touch', zh: '聯絡方式' },
   'contact.where': { en: 'Taichung, Taiwan', zh: '台灣．台中' },
 
   'footer.built': {

@@ -16,7 +16,7 @@ CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 PROFILE=$(mktemp -d)
 
 python3 -m http.server "$PORT" >/dev/null 2>&1 & SRV=$!
-"$CHROME" --headless=new --disable-gpu --no-sandbox \
+"$CHROME" --headless=new --no-sandbox \
   --remote-debugging-port="$CDP_PORT" --user-data-dir="$PROFILE" about:blank >/dev/null 2>&1 & CHR=$!
 # The whole cleanup is wrapped in one subshell with its own `|| true`: under
 # set -e, a failing command inside an EXIT trap (e.g. rm racing Chrome's own

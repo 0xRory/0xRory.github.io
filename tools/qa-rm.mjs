@@ -10,6 +10,13 @@ cdp.on('Runtime.exceptionThrown', p => errs.push(p.exceptionDetails.text));
 await cdp.send('Runtime.enable'); await cdp.send('Network.enable'); await cdp.send('Page.enable');
 await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: W<700?3:1, mobile: W<700 });
 if (RM) await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  window.__catStates = [];
+  document.addEventListener('DOMContentLoaded', () => {
+    const cat = document.querySelector('[data-hero-cat]');
+    new MutationObserver(() => __catStates.push(cat.dataset.state)).observe(cat, { attributeFilter: ['data-state'] });
+  });
+` });
 await cdp.send('Page.navigate', { url: process.env.PAGE });
 await sleep(3000);
 const q = async e => { try { return await cdp.eval(e); } catch (err) { return 'ERR ' + err.message.slice(0,120); } };
@@ -41,6 +48,10 @@ ok(await q('document.querySelector(".hero__fallback").naturalWidth > 0'), 'stati
 if (RM) {
   const cv = await q('(()=>{const c=document.querySelector("[data-hero-ascii]");return {w:c.width,h:c.height}})()');
   ok(cv.w > 0 && cv.h > 0, 'cat canvas sized for a static frame');
+  ok(await q('__catStates.join()') === 'ready', 'reduced motion skips the transformation');
+  const turned = await q(`(()=>{const c=document.querySelector('[data-hero-cat]');const a=c.getAttribute('aria-valuenow');
+    c.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));return [c.hidden,a,c.getAttribute('aria-valuenow')].join()})()`);
+  ok(turned === 'false,0,15', `3D cat holds still but turns by keyboard (${turned})`);
   await q('window.scrollTo(0,0)'); await sleep(300);
   await q(`document.querySelector('a[href="#contact"]').click()`); await sleep(800);
   ok(await q('window.scrollY') > 100, 'anchor still navigates without motion');

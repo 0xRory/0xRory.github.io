@@ -279,7 +279,7 @@ export function initHeroAscii({ gsap }) {
   };
   const click = (e) => {
     if (!running || intro || e.button !== 0 || window.getSelection()?.toString()) return;
-    if (e.target.closest('a, button, input, select, textarea, [role="button"], [contenteditable], .hero__text')) return;
+    if (e.target.closest('a, button, input, select, textarea, [role="button"], [contenteditable], .hero__text, [data-hero-cat]')) return;
     const p = toPoint(e);
     for (const c of cats) {
       const cx = c.x + W / 2;

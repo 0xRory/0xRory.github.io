@@ -132,6 +132,10 @@
             <img class="hero__fallback" src="./assets/images/avatar.png" width="460" height="460" alt="Rory"
               fetchpriority="high" decoding="async">
           </picture>
+          <!-- 3D version of the portrait; hero-cat.js unhides it once drawn. -->
+          <canvas class="hero__cat" data-hero-cat hidden tabindex="0" role="slider" aria-valuemin="-180"
+            aria-valuemax="180" aria-valuenow="0" aria-label="Rory's cat in 3D — drag or use the arrow keys to turn it"
+            data-i18n-aria="hero.cat"></canvas>
         </div>
       </section>
 

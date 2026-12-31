@@ -31,6 +31,13 @@ await cdp.send('Network.enable');
 await cdp.send('Page.enable');
 await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 700 });
 
+await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  window.__catStates = [];
+  document.addEventListener('DOMContentLoaded', () => {
+    const cat = document.querySelector('[data-hero-cat]');
+    new MutationObserver(() => __catStates.push(cat.dataset.state)).observe(cat, { attributeFilter: ['data-state'] });
+  });
+` });
 await cdp.send('Page.navigate', { url: URL_ });
 await sleep(3500);
 
@@ -46,6 +53,22 @@ ok(await $('(()=>{const img=document.querySelector(".hero__fallback");return img
 const cv = await $('(()=>{const c=document.querySelector("[data-hero-ascii]");return c?{w:c.width,h:c.height}:null})()');
 ok(cv && cv.w > 0 && cv.h > 0, 'cat canvas sized');
 ok(await $('!document.querySelector("[data-hero-canvas], [data-cursor], [data-count-to]")'), 'old decorative canvases, cursor and counters removed');
+
+// The transformation takes 2.6s after load; wait for it, but not forever.
+for (let i = 0; i < 40 && await $('document.querySelector("[data-hero-cat]").dataset.state !== "ready"'); i++) await sleep(200);
+ok(await $('__catStates.join()') === 'morphing,ready', 'portrait transforms into the 3D cat once');
+
+// ── 3D cat ────────────────────────────────────────────────────────
+const catBox = await $('(()=>{const c=document.querySelector("[data-hero-cat]"),r=c.getBoundingClientRect();return {hidden:c.hidden,x:r.x+r.width/2,y:r.y+r.height/2}})()');
+ok(!catBox.hidden && await $('document.querySelector(".hero__canvas-wrap").classList.contains("is-3d")'), '3D cat replaces the portrait');
+const catYaw = () => $('+document.querySelector("[data-hero-cat]").getAttribute("aria-valuenow")');
+const mouse = (type, x) => cdp.send('Input.dispatchMouseEvent', { type, x, y: catBox.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+await mouse('mousePressed', catBox.x);
+await mouse('mouseMoved', catBox.x + 60);
+await mouse('mouseMoved', catBox.x + 120);
+await sleep(300);
+ok(await catYaw() > 45, `dragging turns the 3D cat (${await catYaw()}deg)`);
+await mouse('mouseReleased', catBox.x + 120);
 
 ok(/^20\d\d$/.test(await $('document.querySelector("[data-year]")?.textContent || ""')), 'footer year rendered');
 const third = requests.filter((u) => !u.startsWith(URL_.replace(/\/$/, '')) && !u.startsWith('data:') && !u.startsWith('blob:'));

@@ -30,6 +30,7 @@ const DICT = {
     en: "Full-stack engineer in Taichung, Taiwan. I build blockchain backends and AI-powered products, and I'm currently deepening my AI engineering skills alongside smart-contract security and phishing research.",
     zh: '全端工程師，現居台灣台中。我打造區塊鏈後端與 AI 應用產品，目前正在深化 AI 工程技能，同時持續投入智能合約安全與釣魚攻擊研究。',
   },
+  'hero.cat': { en: "Rory's cat in 3D — drag or use the arrow keys to turn it", zh: 'Rory 的 3D 貓咪：拖曳或用方向鍵轉動' },
   'hero.btnWork': { en: 'View work', zh: '查看作品' },
   'hero.btnWriting': { en: '&gt; read writing', zh: '&gt; 閱讀文章' },
 

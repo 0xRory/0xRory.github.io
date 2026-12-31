@@ -37,10 +37,10 @@ await q(`localStorage.setItem('lang', 'zh')`);
 await cdp.send('Page.navigate', { url: process.env.PAGE });
 await sleep(2500);
 ok(await q('document.documentElement.dataset.lang === "zh"'), 'stored zh language restored after reload');
-ok(await q(`document.querySelector('[data-nav-link]').textContent`) === '作品', 'nav renders in zh immediately after reload');
+ok(await q(`document.querySelector('[data-nav-link]').textContent`) === '故事', 'nav renders in zh immediately after reload');
 await q(`localStorage.removeItem('lang')`);
 
-const hidden = await q('[...document.querySelectorAll(".section__head, .work__item, .timeline__item, .writing__item")].filter(e=>+getComputedStyle(e).opacity<0.9).length');
+const hidden = await q('[...document.querySelectorAll(".section__head, .story__chapter, .work__item, .timeline__item, .writing__item")].filter(e=>+getComputedStyle(e).opacity<0.9).length');
 ok(hidden === 0, `content immediately visible (${hidden} hidden)`);
 ok(await q('!document.querySelector("[data-cursor], [data-hero-canvas]")'), 'no custom cursor or portrait animation');
 ok(await q('document.querySelector(".hero__fallback").naturalWidth > 0'), 'static portrait loaded');
@@ -53,6 +53,11 @@ if (RM) {
     c.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));return [c.hidden,a,c.getAttribute('aria-valuenow')].join()})()`);
   ok(turned === 'false,0,15', `3D cat holds still but turns by keyboard (${turned})`);
   await q('window.scrollTo(0,0)'); await sleep(300);
+  await q(`document.querySelector('a[href="#contact"]').click()`); await sleep(800);
+  const at = async (f) => { await q(`(()=>{const r=document.querySelectorAll(".story__chapter")[1].getBoundingClientRect();window.scrollTo(0,scrollY+r.top+r.height*${f}-innerHeight/2)})()`); await sleep(300);
+    return q('(()=>{const c=document.querySelector("[data-story-cat]");return c.dataset.chapter+" "+Math.round(c.getBoundingClientRect().x)})()'); };
+  const s1 = await at(0.3), s2 = await at(0.7);
+  ok(s1 === s2 && s1.startsWith('1 '), `story cat stands at its chapter instead of walking (${s1} / ${s2})`);
   await q(`document.querySelector('a[href="#contact"]').click()`); await sleep(800);
   ok(await q('window.scrollY') > 100, 'anchor still navigates without motion');
 }

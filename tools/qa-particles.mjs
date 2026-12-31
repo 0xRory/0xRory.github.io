@@ -96,6 +96,7 @@ try {
   })()`);
   ok(ignored, 'text and controls do not emit particle bursts');
 
+  await sleep(900); // the hero button clicked above is still scrolling the page (0.8s)
   await scroll(2200); await sleep(700);
   const offscreen = await count(); await sleep(400);
   ok(await count() === offscreen, 'offscreen canvas stops painting');

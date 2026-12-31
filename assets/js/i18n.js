@@ -17,8 +17,8 @@
 const DICT = {
   'skip.work': { en: 'Skip to work', zh: '跳至作品區' },
   'nav.mark': { en: 'Rory — top of page', zh: 'Rory — 回到頂端' },
+  'nav.story': { en: 'Story', zh: '故事' },
   'nav.work': { en: 'Work', zh: '作品' },
-  'nav.about': { en: 'About', zh: '關於' },
   'nav.resume': { en: 'Resume', zh: '履歷' },
   'nav.writing': { en: 'Writing', zh: '文章' },
   'nav.contact': { en: 'Contact', zh: '聯絡' },
@@ -27,14 +27,68 @@ const DICT = {
   'nav.langAria': { en: 'Switch to Chinese', zh: 'Switch to English' },
 
   'hero.lede': {
-    en: "Full-stack engineer in Taichung, Taiwan. I build blockchain backends and AI-powered products, and I'm currently deepening my AI engineering skills alongside smart-contract security and phishing research.",
-    zh: '全端工程師，現居台灣台中。我打造區塊鏈後端與 AI 應用產品，目前正在深化 AI 工程技能，同時持續投入智能合約安全與釣魚攻擊研究。',
+    en: 'Senior full-stack engineer in Taichung, Taiwan, building systems since 2011. I now work on OFF GRID, a live-event ticketing platform: high concurrency, operations, front end and back end. AI and security are both in progress alongside it.',
+    zh: '資深全端工程師，現居台灣台中，2011 年開始做系統。現在的工作是演出票務平台 OFF GRID，高併發、運維、前端到後端都做。AI 與資安也同時在進行。',
   },
   'hero.cat': { en: "Rory's cat in 3D — drag or use the arrow keys to turn it", zh: 'Rory 的 3D 貓咪：拖曳或用方向鍵轉動' },
-  'hero.btnWork': { en: 'View work', zh: '查看作品' },
-  'hero.btnWriting': { en: '&gt; read writing', zh: '&gt; 閱讀文章' },
+  'hero.btnStory': { en: 'My story', zh: '我的故事' },
+  'hero.btnWork': { en: '&gt; view work', zh: '&gt; 查看作品' },
+
+  'story.c1.title': { en: 'Where it started: a hospital', zh: '起點：醫院裡的系統' },
+  'story.c1.text': {
+    en: 'I spent seven years at Kuang Tien General Hospital, working on its hospital information system (HIS), medical imaging (PACS) and claims systems, along with integrations and in-house tools. One of those tools moved blood-bag checks onto a phone: staff scan an ID badge and the bag’s barcode, and every hand-off gets confirmed. For the last two of those years I was also at Tunghai University, studying information engineering.',
+    zh: '我在光田綜合醫院待了七年，處理醫療資訊系統（HIS）、醫療影像系統（PACS）和申報系統，也做系統整合與內部工具。其中一個，是把血袋核對搬到手機上：病服員掃識別證和血袋條碼，每一次交接都有確認。最後兩年，我同時在東海大學讀資訊工程研究所。',
+  },
+  'story.c2.title': { en: 'Leading a team, wiring up sensors', zh: '帶團隊，接感測器' },
+  'story.c2.text': {
+    en: 'At SHOESCONN I led a team of five. We built a Flutter app, set up ThingsBoard, and connected face-recognition thermometers and temperature and humidity sensors across school campuses. Before that I integrated air-quality data for Taiwan’s Environmental Protection Administration: 3 to 10 GB every day.',
+    zh: '在協雲，我帶領五人團隊開發 Flutter App、建置 ThingsBoard，把人臉溫度機和溫濕度感測器整合進校園。更早之前，替環保署的空氣品質平台串接資料，每天進來 3 到 10 GB。',
+  },
+  'story.c3.title': { en: 'Onto the chain', zh: '走上鏈' },
+  'story.c3.text': {
+    en: 'Before that came Web3 and game backends, with USDT payments on ETH, Polygon and Tron. In 2023 I made my study notes public, wrote a series introducing Viem, and worked on CSBS, an open-source app for community tokens.',
+    zh: '再往前，我寫 Web3 與遊戲後端，串接 ETH、Polygon 和 Tron 的 USDT 金流。2023 年，我把學習筆記公開，寫了介紹 Viem 的系列文章，也參與開源的社群代幣應用 CSBS。',
+  },
+  'story.c4.title': { en: 'OFF GRID, my work right now', zh: 'OFF GRID，我現在的工作' },
+  'story.c4.text': {
+    en: 'OFF GRID sells tickets for live events and fan clubs across Asia-Pacific, and it is my work at AceMeta Lab. I own two of its Go services: ticketing, from orders and seat maps to payments, and identity, from sign-in to wallets. I also work on its Next.js site and React Native app.',
+    zh: 'OFF GRID 是亞太地區的演出與後援會票務平台，也是我在 AceMeta Lab 的工作。我負責兩個 Go 服務：票務服務處理訂單、選位和金流，身分服務處理登入與錢包。我也參與 Next.js 網站和 React Native App 開發。',
+  },
+  'story.can.title': { en: 'What I can take on', zh: '我能接手的事' },
+  'story.can.load': { en: 'High concurrency', zh: '高併發' },
+  'story.can.loadText': {
+    en: 'Handled high concurrency and overselling at sale openings on OFF GRID by splitting services and databases; concurrency went from 100 to 1000.',
+    zh: '處理 OFF GRID 開賣時的高併發與超賣：拆分業務與資料庫，併發量從 100 擴展到 1000。',
+  },
+  'story.can.ops': { en: 'Operations', zh: '運維' },
+  'story.can.opsText': {
+    en: 'Automated deployment, ECS security alerts and tracing faults through logs on OFF GRID; before that, Zabbix and Grafana on a system taking in 3 to 10 GB a day.',
+    zh: '負責 OFF GRID 的自動部署、ECS 主機資安警報，以及從 log 追查問題；更早也用 Zabbix 和 Grafana 監控每天進來 3 到 10 GB 資料的系統。',
+  },
+  'story.can.full': { en: 'Full-stack', zh: '全端' },
+  'story.can.fullText': {
+    en: 'Go, Java, Node.js and Django behind, React and Next.js in front, plus the OFF GRID app in React Native, live on iOS and Android.',
+    zh: '後端 Go、Java、Node.js、Django，前端 React、Next.js，也用 React Native 開發在雙平台上架的 OFF GRID App。',
+  },
+  'story.can.lead': { en: 'Leading', zh: '帶團隊' },
+  'story.can.leadText': {
+    en: 'Led a team of five at SHOESCONN, building a Flutter app and setting up the ThingsBoard IoT platform.',
+    zh: '在協雲帶領五人團隊，開發 Flutter App，並建置 ThingsBoard 物聯網平台。',
+  },
+  'story.also': { en: 'Also in progress', zh: '同時進行中' },
+  'story.sec.title': { en: 'Security', zh: '資安' },
+  'story.sec.text': {
+    en: 'I study phishing attacks and write them up, help DeFiHackLabs run co-learning sessions, and contribute to Unphishable, where anyone can practise spotting a scam for free.',
+    zh: '我研究釣魚攻擊並寫成文章，協助 DeFiHackLabs 舉辦共學，也參與 Unphishable，讓任何人都能免費練習識破詐騙。',
+  },
+  'story.ai.title': { en: 'AI', zh: 'AI' },
+  'story.ai.text': {
+    en: 'I’m going deeper into AI engineering. Before this I took over maintenance and version updates for MAXO at Dandelion, in Django, React and Node.js, and moved its long reports onto an async queue. That job ended in September 2026.',
+    zh: '我正在深化 AI 工程。先前在蒲公英接手 MAXO 的維護與版本更新，使用 Django、React 和 Node.js，並把長報告移到非同步佇列。這份工作已在 2026 年 9 月結束。',
+  },
 
   'cat.all': { en: 'All', zh: '全部' },
+  'cat.fullStack': { en: 'Full-stack', zh: '全端' },
   'cat.website': { en: 'Website', zh: '網站' },
   'cat.aiApp': { en: 'AI App', zh: 'AI 應用' },
   'cat.security': { en: 'Security', zh: '資安' },
@@ -44,19 +98,10 @@ const DICT = {
   'cat.backend': { en: 'Backend', zh: '後端' },
   'cat.enterprise': { en: 'Enterprise', zh: '企業系統' },
 
-  'work.label': { en: 'Selected work', zh: '精選作品' },
+  'work.label': { en: 'All work', zh: '全部作品' },
   'work.cta.viewCase': { en: 'view case &rarr;', zh: '查看案例 &rarr;' },
   'work.cta.visitSite': { en: 'visit site &nearr;', zh: '造訪網站 &nearr;' },
 
-  'about.label': { en: 'Background', zh: '背景' },
-  'about.lede': {
-    en: 'Jack of all trades, a versatile engineer. Besides day-to-day front-end and back-end work, mobile and desktop development, I am deeply interested in Web3, blockchain and AI.',
-    zh: '樣樣通的多面向工程師。除了日常的前後端開發、行動裝置與桌面應用開發之外，我對 Web3、區塊鏈與 AI 有著濃厚興趣。',
-  },
-  'about.body': {
-    en: 'Right now I am focused on raising awareness about Web3 security — studying phishing incidents and writing them up, and keeping current with the latest smart-contract security work. I also help organise events and co-learning sessions for the DeFiHackLabs community.',
-    zh: '目前我專注於推廣 Web3 資安意識——研究釣魚攻擊事件並撰寫分析文章，同時持續關注智能合約安全的最新發展。我也協助 DeFiHackLabs 社群籌辦活動與共學課程。',
-  },
   'about.languagesHeading': { en: 'Languages', zh: '語言' },
   'about.frameworksHeading': { en: 'Frameworks', zh: '框架' },
   'about.aiToolsHeading': { en: 'AI Tools', zh: 'AI 工具' },
@@ -67,28 +112,28 @@ const DICT = {
   'resume.educationHeading': { en: 'Education', zh: '學歷' },
   'resume.present': { en: 'Present', zh: '至今' },
   'resume.dandelion.text': {
-    en: 'Full-stack engineer on MAXO, an AI business &amp; marketing platform — redesigned AI report generation into an async Cloud Tasks worker queue (cooperative cancellation, failure isolation), evaluated and shipped local OCR vision models, and improved LLM prompt-cache hit rates across OpenAI, Anthropic and Gemini.',
-    zh: '負責 MAXO（AI 商業與行銷平台）的全端開發——將 AI 報告產出重構為非同步 Cloud Tasks worker 佇列（可取消、失敗隔離），評估並上線地端 OCR 視覺模型，並改善 OpenAI、Anthropic、Gemini 的 LLM prompt 快取命中率。',
+    en: 'Took over maintenance and version updates for MAXO, an AI business &amp; marketing platform: async report generation, OCR model evaluation and better LLM cache hit rates.',
+    zh: '接手 MAXO（AI 商業與行銷平台）的維護與版本更新：非同步報告產出、OCR 模型評估，並改善 LLM 快取命中率。',
   },
   'resume.acemeta.text': {
-    en: 'RPC backend services, CI/CD, and scaling concurrency from 100 to 1000.',
-    zh: 'RPC 後端服務、CI/CD 建置，並將併發量從 100 擴展至 1000。',
+    en: 'OFF GRID ticketing platform: Go and RPC backend services, automated deployment, security alerts, and scaling concurrency from 100 to 1000.',
+    zh: 'OFF GRID 票務平台：Go 與 RPC 後端服務、自動部署、資安警報處理，並將併發量從 100 擴展至 1000。',
   },
   'resume.yile.text': {
     en: 'Web3 and game backends. ETH / Polygon / Tron USDT payment rails.',
     zh: 'Web3 與遊戲後端開發，負責 ETH／Polygon／Tron USDT 金流串接。',
   },
   'resume.shoesconn.text': {
-    en: 'Led a team of five building IoT web and mobile applications.',
-    zh: '帶領五人團隊開發 IoT 相關網站與行動應用程式。',
+    en: 'Led a team of five building IoT web and mobile applications, with a Flutter app and the ThingsBoard platform.',
+    zh: '協雲：帶領五人團隊開發 IoT 網站與行動應用，包含 Flutter App 與 ThingsBoard 平台建置。',
   },
   'resume.smartecare.text': {
     en: 'Research and system architecture for connected-care products.',
     zh: '負責遠距照護產品的研究與系統架構設計。',
   },
   'resume.kuangtien.text': {
-    en: 'Hospital information systems, integration and in-house tooling.',
-    zh: '醫院資訊系統開發、系統整合與內部工具建置。',
+    en: 'Hospital information system (HIS), medical imaging (PACS) and claims systems, plus integration and in-house tooling.',
+    zh: '醫療資訊系統（HIS）、醫療影像系統（PACS）與申報系統，以及系統整合和內部工具建置。',
   },
   'resume.tunghai.text': { en: 'Institute of Information Engineering', zh: '資訊工程研究所' },
   'resume.lingtung.text': { en: 'Department of Information Management', zh: '資訊管理學系' },
@@ -115,6 +160,10 @@ const DICT = {
   'writing.solidityPlan.title': { en: 'Solidity Learning Plan', zh: 'Solidity 學習計畫' },
 
   'contact.label': { en: 'Get in touch', zh: '聯絡方式' },
+  'contact.invite': {
+    en: 'Need someone who can take it from front end to operations, or just want to talk? Write to me.',
+    zh: '需要一個從前端做到運維都能接手的人，或只是想聊聊，都可以寫信給我。',
+  },
   'contact.where': { en: 'Taichung, Taiwan', zh: '台灣．台中' },
 
   'footer.built': {
@@ -193,8 +242,8 @@ const DICT = {
     zh: 'MAXO 是專為中小企業打造的 AI 商業與行銷作業系統——官方定位為「<span lang="zh-Hant-TW">麥肯錫 + 4A 數位創意總監</span>」：結合策略顧問模組、行銷專家模組，以及負責產出品牌一致創意內容的「虛擬藝術總監」，背後由 Agent + LLM 架構驅動。',
   },
   'case.maxo.p2': {
-    en: 'Built and shipped the Django/DRF backend and the React frontend and admin console over nine months at Dandelion (<span lang="zh-Hant-TW">蒲公英</span>). The platform routes requests across multiple LLM providers (OpenAI, Gemini) for cost and reliability, stores content and media on PostgreSQL and Google Cloud Storage, and deploys to GCP Cloud Run via Docker.',
-    zh: '在蒲公英（<span lang="zh-Hant-TW">Dandelion</span>）任職的九個月間，負責開發並上線 Django/DRF 後端，以及 React 前端與後台管理介面。平台會依成本與穩定性將請求分派至多個 LLM 供應商（OpenAI、Gemini），內容與媒體儲存於 PostgreSQL 與 Google Cloud Storage，並透過 Docker 部署至 GCP Cloud Run。',
+    en: 'Took over maintenance and version updates for the Django/DRF and Node.js backend, the React frontend and the admin console, over nine months at Dandelion (<span lang="zh-Hant-TW">蒲公英</span>). The platform routes requests across multiple LLM providers (OpenAI, Gemini) for cost and reliability, stores content and media on PostgreSQL and Google Cloud Storage, and deploys to GCP Cloud Run via Docker.',
+    zh: '在蒲公英（<span lang="zh-Hant-TW">Dandelion</span>）任職的九個月間，接手維護與更新版本，範圍包含 Django/DRF 與 Node.js 後端、React 前端與後台管理介面。平台會依成本與穩定性將請求分派至多個 LLM 供應商（OpenAI、Gemini），內容與媒體儲存於 PostgreSQL 與 Google Cloud Storage，並透過 Docker 部署至 GCP Cloud Run。',
   },
   'case.maxo.p3': {
     en: "Later work focused on reliability and cost. Long report jobs used to hit Cloud Run's 15-minute wall and retry-storm; I moved generation onto an async Cloud Tasks worker queue with atomic progress reporting, per-subtask failure isolation, and cooperative cancellation, then extended the worker timeout to 30 minutes with a matching dispatch deadline. On cost, I found the system prompt's per-second timestamp was defeating provider-side prompt caching, fixed it to date-level granularity, and instrumented real cache-hit-rate logging across OpenAI, Anthropic and Gemini. I also evaluated self-hosted vision-language OCR models for document extraction &mdash; migrating from qwen3-vl-32b to chandra &mdash; and added per-page field extraction to cut data loss on long documents.",
@@ -222,8 +271,16 @@ const DICT = {
     zh: 'OFF GRID 是專為亞太粉絲市場打造的實體活動暨後援會售票平台——「events that connect IRL」——涵蓋選位購票、線上直播票、後援會會籍與投票，以及區塊鏈紀錄的「performance pass」活動募資機制。',
   },
   'case.offgrid.p2': {
-    en: 'I own two of its Go backend services: the ticketing API (Hertz, JWT, Redis, MySQL/GORM) handling orders, seat maps and payments, and the identity service (Gin) covering Apple Sign-In, SMS one-time codes via Alibaba Cloud, and per-user custodial Ethereum wallet provisioning that backs the on-chain performance pass. I also contribute to the Next.js web platform shared by its global and China-market storefronts.',
-    zh: '我負責其中兩個 Go 後端服務：票務 API（Hertz、JWT、Redis、MySQL/GORM），處理訂單、選位與金流；以及身分服務（Gin），涵蓋 Apple 登入、透過阿里雲發送的簡訊驗證碼，以及為每位使用者建立代管以太坊錢包，作為鏈上 performance pass 的載體。我也參與 Next.js 網站平台的開發，同時支援其海外與中國兩個市場站點。',
+    en: 'I own two of its Go backend services: the ticketing API (Hertz, JWT, Redis, MySQL/GORM) handling orders, seat maps and payments, and the identity service (Gin) covering Apple Sign-In, SMS one-time codes via Alibaba Cloud, and per-user custodial Ethereum wallet provisioning that backs the on-chain performance pass. I also contribute to the Next.js web platform shared by its global and China-market storefronts, and to the React Native app on iOS and Android.',
+    zh: '我負責其中兩個 Go 後端服務：票務 API（Hertz、JWT、Redis、MySQL/GORM），處理訂單、選位與金流；以及身分服務（Gin），涵蓋 Apple 登入、透過阿里雲發送的簡訊驗證碼，以及為每位使用者建立代管以太坊錢包，作為鏈上 performance pass 的載體。我也參與 Next.js 網站平台的開發，同時支援其海外與中國兩個市場站點，並參與 iOS 與 Android 的 React Native App。',
+  },
+  'case.offgrid.load': {
+    en: 'For sale openings, I split the services and separated their databases to handle high concurrency and prevent overselling.',
+    zh: '針對開賣時的高併發與超賣，我拆分業務，也把資料庫分離。',
+  },
+  'case.offgrid.ops': {
+    en: 'I also run its operations: automated deployment, security alerts on the ECS servers, and debugging from logs.',
+    zh: '運維也由我負責：自動部署、ECS 主機的資安警報，以及從 log 除錯。',
   },
   'case.iosApp': { en: 'iOS app:', zh: 'iOS App：' },
   'case.androidApp': { en: 'Android app:', zh: 'Android App：' },

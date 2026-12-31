@@ -3,7 +3,7 @@
  * allowed anywhere in this file.
  */
 
-const SECTIONS = ['work', 'about', 'resume', 'writing', 'contact'];
+const SECTIONS = ['about', 'work', 'resume', 'writing', 'contact'];
 
 export function initScroll({ gsap, ScrollTrigger }) {
   const navLinks = gsap.utils.toArray('[data-nav-link]');
@@ -15,7 +15,61 @@ export function initScroll({ gsap, ScrollTrigger }) {
     const nav = autoHideNav(gsap, ScrollTrigger);
     return () => { nav?.kill(); gsap.set('[data-nav]', { clearProps: 'transform' }); };
   });
+  mm.add('(prefers-reduced-motion: no-preference)', () => storyWalk(gsap, ScrollTrigger, true));
+  mm.add('(prefers-reduced-motion: reduce)', () => storyWalk(gsap, ScrollTrigger, false));
   return mm;
+}
+
+/* ── story cat ──────────────────────────────────────────────────── */
+
+// The crate on the cat's back, one label per chapter, 5 characters each.
+const LOADS = [' >_  ', ' ETH ', ' (•) ', '  ╋  '];
+// '#' marks the crate's label; the last line is the two leg positions.
+const CAT = ['  ╭─────╮ /\\_/\\ ', '  │#####│( o.o )', '╮╭┴─────┴─ >^< ╮', '╰┤             │'];
+const LEGS = [' ╰─┬┬──────┬┬──╯', ' ╰┬──┬─────┬──┬╯'];
+const MIRROR = { '(': ')', ')': '(', '<': '>', '>': '<', '/': '\\', '\\': '/', '╭': '╮', '╮': '╭', '╰': '╯', '╯': '╰', '┤': '├' };
+const mirror = (line) => [...line].reverse().map((c) => MIRROR[c] || c).join('');
+
+function drawCat(dir, step, load) {
+  const lines = [...CAT, LEGS[step]];
+  return (dir > 0 ? lines : lines.map(mirror)).join('\n').replace('#####', load);
+}
+
+/** Scroll position walks the cat along the story's timeline; no scroll, no motion. */
+function storyWalk(gsap, ScrollTrigger, walk) {
+  const list = document.querySelector('[data-story]');
+  const cat = document.querySelector('[data-story-cat]');
+  if (!list || !cat) return;
+  const chapters = [...list.children];
+  const years = [...cat.nextElementSibling.children];
+  let dir = 1, drawn = '';
+
+  function draw({ direction }) {
+    const mid = window.innerHeight / 2;
+    // Chapters walked so far: 0 at the first chapter, chapters.length at the end.
+    const walked = chapters.reduce((sum, el) => {
+      const r = el.getBoundingClientRect();
+      return sum + gsap.utils.clamp(0, 1, (mid - r.top) / r.height);
+    }, 0);
+    const chapter = Math.min(chapters.length - 1, Math.floor(walked));
+    const track = cat.parentElement.querySelector('.story__years').clientWidth;
+    const x = Math.min((walk ? walked : chapter) / chapters.length * track, track - cat.offsetWidth);
+    if (walk && direction) dir = direction;
+    const step = walk ? Math.floor(x / 12) & 1 : 1;
+
+    const key = `${chapter} ${dir} ${step}`;
+    if (key !== drawn) {
+      drawn = key;
+      cat.textContent = drawCat(dir, step, LOADS[chapter]);
+      cat.dataset.chapter = chapter;
+      years.forEach((y, i) => y.classList.toggle('is-current', i === chapter));
+    }
+    gsap.set(cat, { x });
+  }
+
+  draw({ direction: 1 });
+  const st = ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: draw, onRefresh: draw });
+  return () => st.kill();
 }
 
 /* ── nav ────────────────────────────────────────────────────────── */

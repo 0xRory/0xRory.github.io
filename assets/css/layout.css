@@ -274,21 +274,56 @@
 }
 .work__item[hidden] { display: none; }
 
-/* ── about ──────────────────────────────────────────────────────── */
+/* ── story ──────────────────────────────────────────────────────── */
 
-.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-12); }
-.about__lede { font-size: var(--fs-h4); margin-bottom: var(--sp-4); }
-.about__bio p { max-width: var(--measure); color: var(--ink-70); }
-.about__bio p + p { margin-top: var(--sp-4); }
-.about__stack h3 { margin: var(--sp-6) 0 var(--sp-3); }
-.about__stack h3:first-child { margin-top: 0; }
+.story { padding-bottom: 0; }
+.story__chapter {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: var(--sp-12);
+  padding-bottom: var(--sp-32);
+}
+.story__side { position: sticky; top: var(--sp-24); align-self: start; }
+.story__cards,
+.story__paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-6); }
+.story__cards { margin-top: var(--sp-8); }
+.story__paths { margin-top: var(--sp-6); }
+/* subgrid lines the two paths' pictures up whatever their text length */
+.story__path { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--sp-2); }
+.story__cards .card:only-child { grid-column: 1 / -1; max-width: 40rem; }
+/* keeps a focused card clear of the ground strip */
+.story .card { scroll-margin-block: var(--sp-24) var(--sp-32); }
 
-@media (max-width: 767px) { .about { grid-template-columns: 1fr; gap: var(--sp-8); } }
+/* The ground the cat walks on: pinned to the viewport's bottom edge for as
+   long as the story is on screen. */
+.story__ground {
+  display: none;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  margin-inline: calc(var(--gutter) * -1);
+  padding: var(--sp-3) var(--gutter);
+  overflow: clip;
+  background: var(--paper);
+}
+.js .story__ground { display: block; }
+.story__years { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 767px) {
+  .story__chapter { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); padding-bottom: var(--sp-24); }
+  .story__side { position: static; }
+}
+@media (max-width: 1023px) {
+  .story__paths { grid-template-columns: minmax(0, 1fr); }
+  .story__path + .story__path { margin-top: var(--sp-8); }
+}
+@media (max-width: 449px) { .story__cards { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── resume ─────────────────────────────────────────────────────── */
 
 .resume { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-12); }
 .resume__col h3 { margin-bottom: var(--sp-6); }
+.resume__col * + h3 { margin-top: var(--sp-8); }
 @media (max-width: 767px) { .resume { grid-template-columns: 1fr; gap: var(--sp-8); } }
 
 /* ── contact ────────────────────────────────────────────────────── */

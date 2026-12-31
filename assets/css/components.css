@@ -94,6 +94,38 @@
 
 @media (hover: none) { .card__cta { opacity: 1; transform: none; } }
 
+/* ── story ──────────────────────────────────────────────────────── */
+
+.story__year {
+  font-family: var(--ff-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tr-display);
+}
+.story__prop,
+.story__cat { font-family: var(--ff-ascii); line-height: var(--lh-ascii); letter-spacing: 0; font-variant-ligatures: none; }
+.story__prop { margin-top: var(--sp-8); font-size: var(--fs-body); }
+@media (min-width: 1024px) { .story__prop { font-size: var(--fs-h4); } }
+
+.story__logo { display: block; width: 100%; max-width: 20em; height: auto; } /* ASCII rows as SVG text, so they scale with the column */
+.story__logo + .story__logo { margin-top: var(--sp-8); }
+.story__logo text { fill: currentColor; stroke: currentColor; stroke-width: .5; white-space: pre; } /* the stroke adds weight without changing the column width */
+.story__title { font-size: var(--fs-h3); margin-bottom: var(--sp-4); }
+.story__text { max-width: var(--measure); color: var(--ink-70); }
+.story__path .story__title { font-size: var(--fs-h4); margin-bottom: 0; }
+.story__sub { margin-top: var(--sp-16); font-size: var(--fs-h4); }
+.story__can { margin-top: var(--sp-4); border-top: var(--hairline); }
+.story__can > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--sp-2) var(--sp-6); padding: var(--sp-4) 0; border-bottom: var(--hairline-soft); }
+.story__can dt { font-weight: var(--fw-bold); }
+.story__can dd { color: var(--ink-70); }
+@media (max-width: 767px) { .story__can > div { grid-template-columns: minmax(0, 1fr); } }
+.story__path .card { margin-top: var(--sp-4); align-content: start; }
+
+.story__cat { width: max-content; font-size: var(--fs-sm); will-change: transform; }
+.story__years { border-top: var(--hairline); padding-top: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-70); }
+.story__years .is-current { color: var(--ink); font-weight: var(--fw-bold); }
+
 /* ── timeline ───────────────────────────────────────────────────── */
 
 .timeline { display: grid; gap: var(--sp-8); }
@@ -133,6 +165,8 @@
   transition: background-size var(--dur-base) var(--ease-out-expo);
 }
 .contact__mail:hover { background-size: 100% 1px; }
+
+.contact__invite { max-width: var(--measure); font-size: var(--fs-h4); }
 
 .contact__where { color: var(--ink-40); font-size: var(--fs-sm); letter-spacing: var(--tr-ui); }
 

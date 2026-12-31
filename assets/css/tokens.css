@@ -28,6 +28,8 @@
   --ff-mono:    'JetBrains Mono', 'Noto Sans TC', ui-monospace, SFMono-Regular,
                 Menlo, Consolas, 'Liberation Mono', monospace;
 
+  --ff-ascii:   'JetBrains Mono Box', var(--ff-mono);
+
   --fs-display: clamp(2.75rem, 7vw, 6.5rem);
   --fs-h1:      clamp(2rem, 4vw, 3rem);
   --fs-h2:      clamp(1.5rem, 3.5vw, 2.5rem);
@@ -40,6 +42,7 @@
   --lh-display: .82;
   --lh-tight:   1.05;
   --lh-body:    1.65;
+  --lh-ascii:   1.2;   /* box-drawing lines still touch at this height */
 
   --tr-display: -.02em;
   --tr-ui:       .08em;

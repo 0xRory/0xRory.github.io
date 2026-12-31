@@ -28,7 +28,18 @@
   line-gap-override: 0%;
 }
 
-/* Traditional Chinese. Subset to exactly the 268 characters this page uses;
+/* The story's ASCII art: letters and box-drawing from one file, so every column
+   lines up. Mixing it with the face above drifts by a few pixels per line. */
+@font-face {
+  font-family: 'JetBrains Mono Box';
+  src: url('../fonts/jetbrains-mono-box.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Traditional Chinese. Subset to exactly the characters index.html
+   and i18n.js use, so new Chinese copy means re-running pyftsubset;
    the unicode-range means it is only fetched when CJK actually renders. */
 @font-face {
   font-family: 'Noto Sans TC';

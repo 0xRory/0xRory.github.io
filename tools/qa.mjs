@@ -77,7 +77,7 @@ ok(!requests.some((u) => u.endsWith('.mp4')), 'no .mp4 fetched on load');
 ok(await $('[...document.querySelectorAll("video")].every(v=>!v.getAttribute("src"))'), 'no video has an eager src');
 
 // Content is readable without waiting for scrolling or a reveal animation.
-ok(await $('[...document.querySelectorAll(".section__head, .work__item, .about__bio, .timeline__item, .writing__item, .contact")].every(e=>+getComputedStyle(e).opacity === 1)'), 'all content visible before scrolling');
+ok(await $('[...document.querySelectorAll(".section__head, .work__item, .story__chapter, .timeline__item, .writing__item, .contact")].every(e=>+getComputedStyle(e).opacity === 1)'), 'all content visible before scrolling');
 
 // ── filter ────────────────────────────────────────────────────────
 await $(`document.querySelector('[data-filter-btn="Website"]').click()`);
@@ -86,9 +86,13 @@ const filtered = await $(`(()=>{const a=[...document.querySelectorAll(".work__it
   return {shown:a.filter(li=>!li.hidden).length, ok:a.filter(li=>!li.hidden).every(li=>li.dataset.category==="Website")}})()`);
 ok(filtered.shown === 2 && filtered.ok, `filter Website -> ${filtered.shown} items, categories ${filtered.ok ? 'match' : 'MISMATCH'}`);
 
+ok(await $('(()=>{const cats=new Set([...document.querySelectorAll(".work__item")].map(li=>li.dataset.category));const btns=new Set([...document.querySelectorAll("[data-filter-btn]")].map(b=>b.dataset.filterBtn));btns.delete("all");return cats.size===btns.size&&[...cats].every(c=>btns.has(c))})()'), 'every category has a filter and every filter has work');
+
 await $(`document.querySelector('[data-filter-btn="all"]').click()`);
 await sleep(900);
 ok(await $('[...document.querySelectorAll(".work__item")].filter(li=>!li.hidden).length === 11'), 'filter all -> 11 items');
+
+ok(await $('[document.querySelector(".story [data-case]"), document.querySelector(".work__item [data-case]")].every(b=>b.dataset.case==="offgrid")'), 'the current job leads the story and the work grid');
 
 // ── dialog + Flip ─────────────────────────────────────────────────
 await $(`document.querySelector('[data-case="csbs"]').focus()`);
@@ -122,16 +126,30 @@ ok(y > 100, `anchor scrolled (scrollY=${y})`);
 await sleep(700);
 ok(await $(`document.querySelector('a[href="#resume"]').classList.contains("is-current")`), 'nav marks current section');
 
+// ── story ─────────────────────────────────────────────────────────
+ok(await $('document.querySelectorAll(".story__chapter").length === 4'), 'story has four chapters');
+ok(await $('[...document.querySelectorAll(".story [data-case]")].length === 7 && [...document.querySelectorAll("[data-case]")].every(b=>document.getElementById("case-"+b.dataset.case))'), 'every project button has its dialog');
+const walkTo = async (i, at) => {
+  await $(`(()=>{const r=document.querySelectorAll(".story__chapter")[${i}].getBoundingClientRect();window.scrollTo({top:scrollY+r.top+r.height*${at}-innerHeight/2,behavior:"instant"})})()`);
+  await sleep(300);
+  return $('(()=>{const c=document.querySelector("[data-story-cat]"),r=c.getBoundingClientRect(),g=c.parentElement.getBoundingClientRect();return {x:r.x,right:r.right,edge:innerWidth,bottom:Math.round(g.bottom),vh:innerHeight,ch:c.dataset.chapter,text:c.textContent}})()');
+};
+const w0 = await walkTo(0, 0.3), w1 = await walkTo(1, 0.5), w3 = await walkTo(3, 0.9), wb = await walkTo(1, 0.4);
+ok(w0.x < w1.x && w1.x < w3.x && w3.right <= w3.edge, 'scrolling walks the cat along the timeline, inside the page');
+ok(w0.text.includes('>_') && w1.text.includes('ETH') && w3.text.includes('╋'), 'each chapter changes what the cat carries');
+ok(wb.x < w3.x && wb.text.includes('( o.o )│') && w3.text.includes('│( o.o )'), 'scrolling back turns the cat around');
+ok(w1.bottom === w1.vh, 'the ground stays at the bottom of the viewport');
+
 // ── i18n ──────────────────────────────────────────────────────────
 ok(await $('document.documentElement.dataset.lang === "en"'), 'default language is en');
-ok(await $(`document.querySelector('[data-nav-link]').textContent`) === 'Work', 'nav shows English by default');
+ok(await $(`document.querySelector('[data-nav-link]').textContent`) === 'Story', 'nav shows English by default');
 ok(await $(`document.querySelector('.hero__title').textContent`).then((t) => t.includes('Full-Stack')), 'hero title stays an English wordmark');
 
 await $(`document.querySelector('[data-lang-toggle]').click()`);
 await sleep(600);
 ok(await $('document.documentElement.dataset.lang === "zh"'), 'toggled to zh');
 ok(await $('document.documentElement.lang === "zh-Hant-TW"'), '<html lang> updates on toggle');
-ok(await $(`document.querySelector('[data-nav-link]').textContent`) === '作品', 'nav switched to Chinese');
+ok(await $(`document.querySelector('[data-nav-link]').textContent`) === '故事', 'nav switched to Chinese');
 ok(await $(`document.querySelector('.hero__title').textContent`).then((t) => t.includes('Full-Stack')), 'hero title unchanged after toggle (still English wordmark)');
 ok(await $(`localStorage.getItem('lang')`) === 'zh', 'language choice persisted to localStorage');
 

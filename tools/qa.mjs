@@ -137,8 +137,43 @@ const walkTo = async (i, at) => {
 const w0 = await walkTo(0, 0.3), w1 = await walkTo(1, 0.5), w3 = await walkTo(3, 0.9), wb = await walkTo(1, 0.4);
 ok(w0.x < w1.x && w1.x < w3.x && w3.right <= w3.edge, 'scrolling walks the cat along the timeline, inside the page');
 ok(w0.text.includes('>_') && w1.text.includes('ETH') && w3.text.includes('╋'), 'each chapter changes what the cat carries');
-ok(wb.x < w3.x && wb.text.includes('( o.o )│') && w3.text.includes('│( o.o )'), 'scrolling back turns the cat around');
+ok(wb.x < w3.x && wb.text.includes('├─(') && w3.text.includes(')─┤'), 'scrolling back turns the cat around');
 ok(w1.bottom === w1.vh, 'the ground stays at the bottom of the viewport');
+
+const mood = () => $('document.querySelector("[data-story-cat]").dataset.mood');
+const moodIs = async (wanted, ms = 1500) => { for (let t = 0; t < ms; t += 50) { if (wanted.includes(await mood())) return true; await sleep(50); } return false; };
+const pointer = (type, x, y) => cdp.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
+await pointer('mouseMoved', 2, 2);
+await $('document.activeElement.blur()');
+await walkTo(1, 0.5); await sleep(1200);
+await walkTo(2, 0.3);
+ok(await moodIs(['happy']) && await moodIs(['calm'], 2500), 'a new chapter makes the cat smile, then it calms down');
+const spot = await $('(()=>{const r=document.querySelector("[data-story-cat]").getBoundingClientRect();return {x:r.x+40,y:r.y+30}})()');
+await pointer('mouseMoved', spot.x, spot.y);
+ok(await moodIs(['happy']), 'pointing at the cat makes it smile');
+await $('(()=>{const c=document.querySelector("[data-story-cat]"),g=c.parentElement;window.__hop=[0,0];gsap.ticker.add(window.__hopWatch=()=>{const r=c.getBoundingClientRect(),y=+gsap.getProperty(c,"y");__hop[0]=Math.min(__hop[0],y);__hop[1]=Math.min(__hop[1],r.top-g.getBoundingClientRect().top)})})()');
+await pointer('mousePressed', spot.x, spot.y); await pointer('mouseReleased', spot.x, spot.y);
+ok(await moodIs(['laugh']), 'clicking the cat makes it laugh');
+await sleep(600);
+const hop = await $('(gsap.ticker.remove(__hopWatch),__hop)');
+ok(hop[0] < -5 && hop[1] >= 0, `the cat hops inside its strip (${hop.map((n) => Math.round(n))})`);
+await pointer('mouseMoved', 2, 2);
+ok(await moodIs(['calm'], 2500), 'the cat calms down when the pointer leaves');
+await $('document.querySelectorAll(".story__chapter")[2].querySelector(".card").focus({focusVisible:true})');
+ok(await moodIs(['wow']), 'focusing a project makes its eyes light up');
+await walkTo(0, 0.3);
+ok(await moodIs(['happy', 'calm']), 'a focused project left off screen stops holding its gaze');
+await walkTo(2, 0.3);
+await $('document.activeElement.blur()');
+ok(await moodIs(['calm']), 'and they dim when focus leaves');
+ok(await moodIs(['blink', 'ears', 'tail'], 7500), 'standing still, the cat makes a small move');
+await $('void gsap.globalTimeline.timeScale(12)');
+const dozed = await moodIs(['sleep'], 4000);
+await $('void gsap.globalTimeline.timeScale(1)');
+await $('window.scrollBy({top:20,behavior:"instant"})');
+ok(dozed && await moodIs(['calm', 'happy']), 'left alone it dozes off, and scrolling wakes it');
+await walkTo(3, 1);
+ok(await moodIs(['happy']) && await $('+gsap.getProperty("[data-story-cat]","y") <= 0'), 'the end of the story makes it happy');
 
 // ── i18n ──────────────────────────────────────────────────────────
 ok(await $('document.documentElement.dataset.lang === "en"'), 'default language is en');

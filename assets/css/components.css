@@ -122,7 +122,7 @@
 @media (max-width: 767px) { .story__can > div { grid-template-columns: minmax(0, 1fr); } }
 .story__path .card { margin-top: var(--sp-4); align-content: start; }
 
-.story__cat { width: max-content; font-size: var(--fs-sm); will-change: transform; }
+.story__cat { width: max-content; font-size: var(--fs-sm); will-change: transform; cursor: pointer; user-select: none; }
 .story__years { border-top: var(--hairline); padding-top: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-70); }
 .story__years .is-current { color: var(--ink); font-weight: var(--fw-bold); }
 

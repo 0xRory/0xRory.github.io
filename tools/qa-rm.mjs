@@ -58,6 +58,11 @@ if (RM) {
     return q('(()=>{const c=document.querySelector("[data-story-cat]");return c.dataset.chapter+" "+Math.round(c.getBoundingClientRect().x)})()'); };
   const s1 = await at(0.3), s2 = await at(0.7);
   ok(s1 === s2 && s1.startsWith('1 '), `story cat stands at its chapter instead of walking (${s1} / ${s2})`);
+  const still = () => q('(()=>{const c=document.querySelector("[data-story-cat]");return c.textContent+c.style.transform})()');
+  const before = await still(); await sleep(6500);
+  ok(before === await still(), 'story cat makes no idle moves');
+  await q('document.querySelector("[data-story-cat]").click()');
+  ok(await q('(()=>{const c=document.querySelector("[data-story-cat]");return c.dataset.mood==="laugh"&&+gsap.getProperty(c,"y")===0&&!gsap.isTweening(c)})()'), 'a tap changes its face without a hop');
   await q(`document.querySelector('a[href="#contact"]').click()`); await sleep(800);
   ok(await q('window.scrollY') > 100, 'anchor still navigates without motion');
 }
